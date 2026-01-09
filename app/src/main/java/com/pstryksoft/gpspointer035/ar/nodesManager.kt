@@ -45,7 +45,6 @@ fun createAnchorNode(
     engine: Engine,
     modelLoader: ModelLoader,
     modelPools: MutableMap<String, MutableList<ModelInstance>>,
-    materialLoader: MaterialLoader,
     anchor: Anchor
 ): AnchorNode {
 
@@ -85,7 +84,6 @@ fun createPointNode(
         engine = engine,
         modelLoader = modelLoader,
         modelPools = modelPools,
-        materialLoader = materialLoader,
         anchor = anchor!!
     )
 
@@ -98,6 +96,7 @@ fun createLineMeasurementNodes(
     engine: Engine,
     modelPools: MutableMap<String, MutableList<ModelInstance>>,
     modelLoader: ModelLoader,
+    sessionState: MutableState<Session?>,
     start: Pose,
     end: Pose
 ): Node {
@@ -106,12 +105,15 @@ fun createLineMeasurementNodes(
     val endPos = Float3(end.tx(), end.ty(), end.tz())
 
     val dir = endPos - startPos
+
     val distance = distance(startPos, endPos)
 
     val center = (startPos + endPos) * 0.5f
 
-    val node = Node(engine)
-    node.worldPosition = center
+    val new = end
+    new.compose(Pose.makeTranslation(center.x, center.y, center.z))
+
+    val anchorNode = AnchorNode(engine = engine, anchor = sessionState.value?.createAnchor(new)!!)
 
     val yaw = atan2(dir.x, dir.z)
     val pitch = -atan2(dir.y, sqrt(dir.x * dir.x + dir.z * dir.z))
@@ -120,17 +122,17 @@ fun createLineMeasurementNodes(
     val pitchDeg = Math.toDegrees(pitch.toDouble()).toFloat()
 
     // Obrót w stronę drugiego punktu
-    node.worldRotation = Float3(
+    anchorNode.worldRotation = Float3(
         pitchDeg,
         yawDeg,
         0f
     )
 
-    Log.d("RotationDebug", node.worldRotation.toString())
+    Log.d("RotationDebug", anchorNode.worldRotation.toString())
 
     createLineNode(
         viewModel,
-        node,
+        anchorNode,
         distance,
         modelPools = modelPools,
         modelLoader
@@ -138,14 +140,14 @@ fun createLineMeasurementNodes(
 
     createTextNode(
         viewModel = viewModel,
-        parentNode = node,
+        parentNode = anchorNode,
         value = distance,
         modelLoader = modelLoader,
         modelPools = modelPools,
         type = "line"
     )
 
-    return node
+    return anchorNode
 }
 
 fun createPolygonMeasurementNodes(
@@ -158,7 +160,6 @@ fun createPolygonMeasurementNodes(
 ): Node {
 
 
-
     val vertices = FloatArray(poses.size * 3)
     poses.forEachIndexed { i, p ->
         vertices[i * 3] = p.tx()
@@ -168,6 +169,7 @@ fun createPolygonMeasurementNodes(
 
     val indices = ShortArray((poses.size - 2) * 3)
     var idx = 0
+
     for (i in 1 until poses.size - 1) {
         indices[idx++] = 0
         indices[idx++] = i.toShort()

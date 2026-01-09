@@ -393,7 +393,6 @@ fun AddPointButton(
                                     engine = engine,
                                     modelLoader = modelLoader,
                                     modelPools = modelPools,
-                                    materialLoader = materialLoader,
                                     anchor = it
                                 )
                                 childNodes += node
@@ -411,7 +410,6 @@ fun AddPointButton(
                                 engine = engine,
                                 modelLoader = modelLoader,
                                 modelPools = modelPools,
-                                materialLoader = materialLoader,
                                 anchor = it
                             )
                             childNodes += node
@@ -444,6 +442,7 @@ fun AddPointButton(
                         engine = engine,
                         modelPools = modelPools,
                         modelLoader = modelLoader,
+                        sessionState = sessionState,
                         start = start,
                         end = end
                     )
@@ -523,6 +522,7 @@ fun LoadPointsButton(
                                     engine = engine,
                                     modelPools = modelPools,
                                     modelLoader = modelLoader,
+                                    sessionState = sessionState,
                                     start = latLngToPose(originLocation, feature.geometry.coords.first()),
                                     end = latLngToPose(originLocation, feature.geometry.coords.last())
                                 )
@@ -555,6 +555,7 @@ fun LoadPointsButton(
                                         engine = engine,
                                         modelPools = modelPools,
                                         modelLoader = modelLoader,
+                                        sessionState = sessionState,
                                         start = latLngToPose(originLocation, point),
                                         end = when(id != feature.geometry.rings.first().lastIndex){
                                             true -> {
@@ -687,7 +688,7 @@ fun CalibrationPopUp(
                 Column(
                     modifier = Modifier
                         .padding(bottom = 10.dp)
-                        .width(160.dp)
+                        .width(140.dp)
                         .background(
                             shape = RoundedCornerShape(20.dp),
                             color = colorResource(R.color.background_light)
@@ -703,7 +704,7 @@ fun CalibrationPopUp(
                     Text(
                         modifier = Modifier
                             .padding(10.dp),
-                        text = "Zorinetuj scenę",
+                        text = "Get cam quat",
                         fontSize = 17.sp,
                         color = colorResource(R.color.teal_200)
                     )
@@ -719,7 +720,7 @@ fun CalibrationPopUp(
                 Column(
                     modifier = Modifier
                         .padding(bottom = 130.dp)
-                        .width(160.dp)
+                        .width(140.dp)
                         .background(
                             shape = RoundedCornerShape(20.dp),
                             color = colorResource(R.color.background_light)
@@ -749,7 +750,7 @@ fun CalibrationPopUp(
                     Text(
                         modifier = Modifier
                             .padding(10.dp),
-                        text = "Zorientuj kompas",
+                        text = "Get azimuth",
                         fontSize = 17.sp,
                         color = colorResource(R.color.teal_200)
                     )
